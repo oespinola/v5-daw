@@ -6,7 +6,7 @@
 | PRD | docs/daw/prd/prd-FEAT-001.md |
 | Tier | FEATURE |
 | Date | 2026-11-18 |
-| Spec loops | 3 |
+| Spec loops | 4 |
 | Loops since last human decision | 0 |
 
 ## Summary
@@ -15,6 +15,10 @@ NodeNext, Vitest) sin dependencias de runtime. El Block 2 agrega al dominio tres
 según ADR-001: `directionOf(entry, sl)`, `checkTpSide(side, entry, tp)` y `classifySignal(prices)`,
 que las compone. Cada rechazo vuelve como resultado tipado `{ ok: false, reason }`, con el texto
 literal de RF-38. No hay puertos, adaptadores ni log en este ticket.
+
+Cada test requerido lleva un identificador `test_xxx`; el título del `it(...)` correspondiente
+empieza con ese identificador (re-entrada desde VERIFY, 2026-12-02: F-VER-06 traza los tests por
+identificador; decisión del usuario).
 
 Glosario en código: `entry` = Entrada; `sl` / `tp` = SL / TP; `SignalPrices` = la terna
 Entrada/SL/TP de una Alerta; `Side` = LONG/SHORT.
@@ -66,9 +70,9 @@ lockfile existe (mitigación R-02).
 - Sin condiciones de error propias: es configuración estática, no recibe input en ejecución.
 
 **Required tests**
-- [ ] tsconfig es strict y usa NodeNext con verbatimModuleSyntax — base del Stack
-- [ ] package.json declara los scripts `test` = `vitest run` y `typecheck` = `tsc --noEmit` y ninguna dependencia de runtime — base del Stack
-- [ ] .gitignore ignora `.env` y `node_modules/` — mitigación R-04
+- [ ] `test_tsconfig_strict_nodenext` — tsconfig es strict y usa NodeNext con verbatimModuleSyntax — base del Stack
+- [ ] `test_package_scripts_sin_runtime` — package.json declara los scripts `test` = `vitest run` y `typecheck` = `tsc --noEmit` y ninguna dependencia de runtime — base del Stack
+- [ ] `test_gitignore_env_node_modules` — .gitignore ignora `.env` y `node_modules/` — mitigación R-04
 
 **Completion criterion**
 `pnpm install --frozen-lockfile`, `pnpm typecheck` y `pnpm test` terminan con código 0, y los
@@ -126,16 +130,16 @@ tres tests de `project-config.test.ts` pasan.
 - TP del lado incorrecto → `{ ok: false, reason: "TP inválido" }`.
 
 **Required tests**
-- [ ] LONG cuando SL < Entrada y TP > Entrada (100/95/110) — validates AC-01
-- [ ] TP inválido rechazado en LONG con TP = Entrada y con TP < Entrada (100/95/100, 100/95/90) — validates AC-02
-- [ ] SHORT cuando SL > Entrada y TP < Entrada (100/105/90) — validates AC-03
-- [ ] TP inválido rechazado en SHORT con TP = Entrada y con TP > Entrada (100/105/100, 100/105/110) — validates AC-04
-- [ ] SL igual a la Entrada rechazado con único motivo, sea cual sea el TP (100/100/110, 100/100/100) — validates AC-05
-- [ ] sin escritura: spy sobre `console.*` sin llamadas, y los archivos de `src/domain/` no importan `node:*` — validates AC-06
-- [ ] misma terna evaluada dos veces devuelve resultados iguales — validates AC-07
-- [ ] `directionOf` y `checkTpSide` se pueden invocar por separado con los mismos resultados — ADR-001
-- [ ] precio inválido (NaN, Infinity, 0, negativo) lanza RangeError — mitigación R-01
-- [ ] motivos iguales a su forma NFC — mitigación R-03
+- [ ] `test_ac01_long` — LONG cuando SL < Entrada y TP > Entrada (100/95/110) — validates AC-01
+- [ ] `test_ac02_tp_invalido_long` — TP inválido rechazado en LONG con TP = Entrada y con TP < Entrada (100/95/100, 100/95/90) — validates AC-02
+- [ ] `test_ac03_short` — SHORT cuando SL > Entrada y TP < Entrada (100/105/90) — validates AC-03
+- [ ] `test_ac04_tp_invalido_short` — TP inválido rechazado en SHORT con TP = Entrada y con TP > Entrada (100/105/100, 100/105/110) — validates AC-04
+- [ ] `test_ac05_sl_igual_entrada_rechazado` — SL igual a la Entrada rechazado con único motivo, sea cual sea el TP (100/100/110, 100/100/100) — validates AC-05
+- [ ] `test_ac06_sin_escritura` — sin escritura: spy sobre `console.*` sin llamadas, y los archivos de `src/domain/` no importan `node:*` — validates AC-06
+- [ ] `test_ac07_determinista` — misma terna evaluada dos veces devuelve resultados iguales — validates AC-07
+- [ ] `test_adr001_funciones_separadas` — `directionOf` y `checkTpSide` se pueden invocar por separado con los mismos resultados — ADR-001
+- [ ] `test_r01_precio_invalido_rangeerror` — precio inválido (NaN, Infinity, 0, negativo) lanza RangeError — mitigación R-01
+- [ ] `test_r03_motivos_nfc` — motivos iguales a su forma NFC — mitigación R-03
 
 **Completion criterion**
 Los 10 tests de `signal-direction.test.ts` pasan junto con los de Block 1, y `pnpm typecheck`
@@ -167,9 +171,9 @@ por debajo de 80, Vitest termina con código distinto de 0. `pnpm test` no cambi
 - Sin condiciones de error propias: es configuración estática, no recibe input en ejecución.
 
 **Required tests**
-- [ ] package.json declara `test:coverage` = `vitest run --coverage` y `@vitest/coverage-v8` como devDependency, sin dependencias de runtime — habilita F-TEST-04
-- [ ] .gitignore ignora `coverage/` — el reporte de cobertura no se commitea
-- [ ] vitest.config.ts usa provider v8 sobre `src/**/*.ts` con umbrales de 80 en lines, branches y functions — piso de cobertura
+- [ ] `test_package_test_coverage` — package.json declara `test:coverage` = `vitest run --coverage` y `@vitest/coverage-v8` como devDependency, sin dependencias de runtime — habilita F-TEST-04
+- [ ] `test_gitignore_coverage` — .gitignore ignora `coverage/` — el reporte de cobertura no se commitea
+- [ ] `test_vitest_coverage_umbrales` — vitest.config.ts usa provider v8 sobre `src/**/*.ts` con umbrales de 80 en lines, branches y functions — piso de cobertura
 
 **Completion criterion**
 `pnpm install --frozen-lockfile`, `pnpm typecheck` y `pnpm test:coverage` terminan con código 0,

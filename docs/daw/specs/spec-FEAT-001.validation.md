@@ -15,10 +15,10 @@
   ✅ F-SPEC-16: every documented error is named by a test
   ✅ F-SPEC-11: dependencies between blocks are declared
   ⚠️ W-SPEC-01: block referencing no FR — enabler or gold-plating?: Block 1 (Base del proyecto), Block 3 (Medición de cobertura)
-  ⚠️ W-SPEC-02: large block, consider splitting: Block 1 (Base del proyecto) (6 files, 215 words), Block 2 (Dirección y coherencia en el dominio) (7 files, 660 words)
+  ⚠️ W-SPEC-02: large block, consider splitting: Block 1 (Base del proyecto) (6 files, 221 words), Block 2 (Dirección y coherencia en el dominio) (7 files, 680 words)
   👁  F-SPEC-12 (contradicts the PRD) and F-SPEC-13 (terminology diverging from
       the PRD) are MANUAL: judge them and say so explicitly in your report.
-  ✅ F-SPEC-LOOP: 0 loop(s) since a human decided, under the ceiling of 3; 3 in total for this document
+  ✅ F-SPEC-LOOP: 0 loop(s) since a human decided, under the ceiling of 3; 4 in total for this document
 ────────────────────────────────────────────────────────────────
 Total: 13 passed, 0 failed, 2 warnings
 Result: PASSED
