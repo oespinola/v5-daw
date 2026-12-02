@@ -12,7 +12,7 @@ export type DirectionVerdict =
  */
 function assertPrice(name: "entry" | "sl" | "tp", value: number): void {
   if (!Number.isFinite(value) || value <= 0) {
-    throw new RangeError(`${name} must be a finite number > 0, got ${String(value)}`);
+    throw new RangeError(`${name} debe ser un número finito > 0, recibido ${String(value)}`);
   }
 }
 
