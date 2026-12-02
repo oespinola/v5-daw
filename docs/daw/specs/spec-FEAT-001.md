@@ -6,7 +6,7 @@
 | PRD | docs/daw/prd/prd-FEAT-001.md |
 | Tier | FEATURE |
 | Date | 2026-11-18 |
-| Spec loops | 2 |
+| Spec loops | 3 |
 | Loops since last human decision | 0 |
 
 ## Summary
@@ -36,9 +36,11 @@ Diferidos a propósito: scripts `pnpm dev` / `pnpm start`, `src/ports.ts`, `src/
 | NFR-01 | Strategy: funciones puras en `src/domain/` sin imports de `node:*`, reloj ni estado de módulo; test de doble evaluación (AC-07) en Block 2 |
 | AC-01 … AC-07 | Block 2 (ver Required tests) |
 | Base del proyecto (habilita todo lo anterior) | Block 1 |
+| Medición de cobertura (gate `tests`, F-TEST-04) | Block 3 |
 
 ## Dependencies between blocks
-Block 2 depende de Block 1 (necesita TypeScript y Vitest instalados). Orden: 1 → 2.
+Block 2 depende de Block 1 (necesita TypeScript y Vitest instalados). Block 3 depende de Block 1
+(configuración de Vitest) y mide el código de `src/` que agrega Block 2. Orden: 1 → 2 → 3.
 
 ## Block 1 — Base del proyecto
 
@@ -139,8 +141,44 @@ tres tests de `project-config.test.ts` pasan.
 Los 10 tests de `signal-direction.test.ts` pasan junto con los de Block 1, y `pnpm typecheck`
 termina con código 0.
 
+## Block 3 — Medición de cobertura
+
+Re-entrada desde CODE (2026-12-02): el gate `tests` exige cobertura de líneas, branches y
+funciones (F-TEST-04) y la spec no declaraba con qué medirla. El usuario decidió commitear el
+Block 1 y volver a PLAN para agregarla antes de seguir.
+
+**Files**
+- `package.json` (modified): agrega la devDependency `@vitest/coverage-v8` (misma versión mayor
+  que `vitest`) y el script `test:coverage` = `vitest run --coverage`. Sigue sin dependencias de
+  runtime.
+- `pnpm-lock.yaml` (modified): regenerado por `pnpm install` y commiteado (mitigación R-02).
+- `vitest.config.ts` (modified): `coverage` con `provider: "v8"`, `include: ["src/**/*.ts"]` y
+  `thresholds` de 80 para `lines`, `branches` y `functions` (piso por defecto del método,
+  `.daw/rules/testing.instructions.md`; el proyecto no declara uno propio).
+- `.gitignore` (modified): agrega `coverage/`, el reporte que genera la medición, sin tocar el
+  bloque administrado por DAW.
+- `test/unit/project-config.test.ts` (modified): agrega los tests de este bloque.
+
+**Logic**
+`pnpm test:coverage` corre la suite y reporta las tres métricas sobre `src/`. Si alguna queda
+por debajo de 80, Vitest termina con código distinto de 0. `pnpm test` no cambia.
+
+**Error handling**
+- Sin condiciones de error propias: es configuración estática, no recibe input en ejecución.
+
+**Required tests**
+- [ ] package.json declara `test:coverage` = `vitest run --coverage` y `@vitest/coverage-v8` como devDependency, sin dependencias de runtime — habilita F-TEST-04
+- [ ] .gitignore ignora `coverage/` — el reporte de cobertura no se commitea
+- [ ] vitest.config.ts usa provider v8 sobre `src/**/*.ts` con umbrales de 80 en lines, branches y functions — piso de cobertura
+
+**Completion criterion**
+`pnpm install --frozen-lockfile`, `pnpm typecheck` y `pnpm test:coverage` terminan con código 0,
+los tests de Block 1, Block 2 y Block 3 pasan, y la salida muestra cobertura de líneas, branches y
+funciones de `src/` igual o mayor a 80.
+
 ## Final verification
-- `pnpm typecheck` y `pnpm test` en verde, sin red ni credenciales .
+- `pnpm typecheck` y `pnpm test:coverage` en verde, sin red ni credenciales, con cobertura ≥ 80 en
+  líneas, branches y funciones.
 - AC-01 a AC-07 trazados a tests del Block 2.
 - `validate_spec.py --tier FEATURE` y `validate_threat.py --spec docs/daw/specs/spec-FEAT-001.md`
   en PASSED.

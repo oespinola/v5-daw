@@ -4,7 +4,7 @@
   ✅ F-SPEC-01: all 8 FR from the PRD are referenced by a block
   ✅ F-SPEC-02: all 7 AC from the PRD are named by at least one test
   ✅ F-SPEC-03: all 1 NFR carry a technical strategy
-  ·  2 block(s) found
+  ·  3 block(s) found
   ✅ F-SPEC-04: every block lists the files it creates or modifies
   ✅ F-SPEC-05: every block has a verifiable completion criterion
   ✅ F-SPEC-06: every block lists at least one required test
@@ -14,11 +14,11 @@
   ✅ F-SPEC-10: every block documents its error handling
   ✅ F-SPEC-16: every documented error is named by a test
   ✅ F-SPEC-11: dependencies between blocks are declared
-  ⚠️ W-SPEC-01: block referencing no FR — enabler or gold-plating?: Block 1 (Base del proyecto)
-  ⚠️ W-SPEC-02: large block, consider splitting: Block 1 (Base del proyecto) (6 files, 215 words), Block 2 (Dirección y coherencia en el dominio) (7 files, 696 words)
+  ⚠️ W-SPEC-01: block referencing no FR — enabler or gold-plating?: Block 1 (Base del proyecto), Block 3 (Medición de cobertura)
+  ⚠️ W-SPEC-02: large block, consider splitting: Block 1 (Base del proyecto) (6 files, 215 words), Block 2 (Dirección y coherencia en el dominio) (7 files, 660 words)
   👁  F-SPEC-12 (contradicts the PRD) and F-SPEC-13 (terminology diverging from
       the PRD) are MANUAL: judge them and say so explicitly in your report.
-  ✅ F-SPEC-LOOP: 0 loop(s) since a human decided, under the ceiling of 3; 2 in total for this document
+  ✅ F-SPEC-LOOP: 0 loop(s) since a human decided, under the ceiling of 3; 3 in total for this document
 ────────────────────────────────────────────────────────────────
 Total: 13 passed, 0 failed, 2 warnings
 Result: PASSED

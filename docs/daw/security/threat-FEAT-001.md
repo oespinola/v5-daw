@@ -13,7 +13,9 @@
 | `src/domain/signal-direction.ts` | Block 2 |
 | `src/domain/signal.ts` | Block 2 |
 | `src/domain/rejection.ts` | Block 2 |
-| `package.json` + `pnpm-lock.yaml` | Block 1 |
+| `package.json` + `pnpm-lock.yaml` | Block 1, Block 3 |
+| `pnpm-workspace.yaml` | Block 1 (decisions-FEAT-001.md) |
+| `vitest.config.ts` (cobertura) | Block 3 |
 | `.gitignore` | Block 1 |
 
 ## Trust boundaries
@@ -22,7 +24,7 @@
   `classifySignal` / `directionOf` / `checkTpSide`. En este ticket no hay llamador real; el
   dominio confía en la precondición de precios finitos y > 0 que fija el PRD.
 - Registro npm → máquina del desarrollador: `pnpm install` descarga typescript, vitest,
-  @types/node y tsx.
+  @types/node, tsx y @vitest/coverage-v8 (Block 3).
 
 ## STRIDE analysis
 ### `src/domain/signal-direction.ts`
@@ -69,6 +71,29 @@
 - **Elevation of Privilege:** scripts de instalación de dependencias correrían con los
   permisos del usuario (R-02).
 
+### `pnpm-workspace.yaml`
+- **Spoofing:** no aplica: no hay actores; es configuración local de pnpm.
+- **Tampering:** cambiar `allowBuilds: esbuild: false` a `true` (o agregar otro paquete)
+  habilitaría scripts de instalación con permisos del usuario; el archivo está versionado y
+  cualquier cambio queda visible en el diff (R-02).
+- **Repudiation:** el historial de git registra quién cambió la lista de builds permitidos.
+- **Information Disclosure:** no contiene datos ni secretos.
+- **Denial of Service:** sin la decisión explícita, pnpm 12 aborta la instalación
+  (`ERR_PNPM_IGNORED_BUILDS`); el archivo la evita sin habilitar el script.
+- **Elevation of Privilege:** `esbuild: false` deniega el postinstall de esbuild; ningún script
+  de instalación corre (R-02).
+
+### `vitest.config.ts` (cobertura)
+- **Spoofing:** no aplica: no hay actores.
+- **Tampering:** bajar los umbrales de cobertura debilitaría el gate `tests` en silencio; el test
+  de configuración de Block 3 fija los valores en 80 (R-05).
+- **Repudiation:** el archivo está versionado; cambios a los umbrales quedan en el diff.
+- **Information Disclosure:** el reporte de cobertura se genera localmente en `coverage/`, sin
+  datos sensibles (código del propio repo); no se publica.
+- **Denial of Service:** no aplica en ejecución: solo corre en desarrollo y CI.
+- **Elevation of Privilege:** `@vitest/coverage-v8` corre dentro del proceso de tests con los
+  permisos del usuario, igual que vitest; cubierto por R-02.
+
 ### `.gitignore`
 - **Spoofing:** no aplica: no hay actores.
 - **Tampering:** sin la entrada `.env`, un archivo con credenciales de Binance o de la IA
@@ -89,13 +114,15 @@
 | ID | Risk | STRIDE | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|---|
 | R-01 | Terna fuera de precondición (NaN, Infinity, ≤ 0) clasificada como señal válida con dirección arbitraria, operando dinero real | T | L | H | Guardia de precondición en `directionOf` y `checkTpSide`: si algún precio no es finito y > 0, lanza `RangeError` (error de programación, no motivo de rechazo; respeta FR-08 y el Out of Scope del PRD). Test dedicado en Block 2. |
-| R-02 | Dependencia de desarrollo comprometida o typosquatting | T | L | M | Lockfile commiteado; `pnpm install --frozen-lockfile`; pnpm (≥ 10) no ejecuta scripts de instalación de dependencias sin permiso explícito; solo 4 dependencias de desarrollo, sin dependencias de runtime. |
+| R-02 | Dependencia de desarrollo comprometida o typosquatting | T | L | M | Lockfile commiteado; `pnpm install --frozen-lockfile`; pnpm (≥ 10) no ejecuta scripts de instalación de dependencias sin permiso explícito, y `pnpm-workspace.yaml` deniega de forma explícita el de esbuild (`allowBuilds: esbuild: false`); solo 5 dependencias de desarrollo directas, sin dependencias de runtime. |
 | R-03 | Motivo con codificación distinta de RF-38 (NFD vs NFC) | T | L | L | Test que compara el motivo contra el literal y contra su `.normalize("NFC")`. |
-| R-04 | `.env` commiteado por accidente | I | M | H | Block 1 agrega `.env` y `node_modules/` a `.gitignore`; test de Block 1 lo verifica. |
+| R-04 | `.env` commiteado por accidente | I | M | H | Block 1 agrega `.env`, `.env.*` (con `!.env.example`) y `node_modules/` a `.gitignore`; test de Block 1 lo verifica. |
+| R-05 | Umbrales de cobertura rebajados sin que nadie lo note | T | L | L | Test de Block 3 fija lines/branches/functions en 80 en `vitest.config.ts`. |
 
 ## Supply chain
-Cuatro dependencias de desarrollo: typescript, vitest, @types/node y tsx, fijadas por
-`pnpm-lock.yaml`. Ninguna dependencia de runtime en este ticket (whatsapp-web.js, ccxt,
+Cinco dependencias de desarrollo: typescript, vitest, @types/node, tsx y @vitest/coverage-v8
+(Block 3, mismo mantenedor que vitest), fijadas por `pnpm-lock.yaml`. El único script de
+instalación del árbol (esbuild) está denegado en `pnpm-workspace.yaml`. Ninguna dependencia de runtime en este ticket (whatsapp-web.js, ccxt,
 @anthropic-ai/sdk y zod entran cuando una feature las use). Controles en R-02.
 
 ## Availability
