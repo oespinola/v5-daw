@@ -1,6 +1,6 @@
 # Test run FEAT-001
 
-Alcance: post-bloque en CODE, Block 3 (Medición de cobertura), con la suite completa (Block 1, 2 y 3).
+Alcance: cierre de CODE tras la re-entrada desde VERIFY (renombre de títulos de test), suite completa (Blocks 1, 2 y 3).
 
 | Field | Value |
 |---|---|

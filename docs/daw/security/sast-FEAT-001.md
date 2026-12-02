@@ -6,6 +6,8 @@
 | Tools | revisión manual + grep de patrones sobre el diff `main..HEAD`, `git check-ignore`, `pnpm audit` (pnpm 12.9.1) |
 | Date | 2026-12-02 |
 
+Re-escaneo tras la re-entrada desde VERIFY: el único cambio desde el escaneo anterior es el renombre de 16 títulos de `it(...)` (solo literales de texto en tests); se repitieron grep de patrones y `pnpm audit`.
+
 Alcance: `src/domain/signal.ts`, `src/domain/rejection.ts`, `src/domain/signal-direction.ts`,
 `test/unit/project-config.test.ts`, `test/unit/signal-direction.test.ts`, `package.json`,
 `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `tsconfig.json`, `vitest.config.ts`, `.gitignore`.

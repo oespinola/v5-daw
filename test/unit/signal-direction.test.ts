@@ -21,30 +21,30 @@ afterEach(() => {
 });
 
 describe("classifySignal — dirección y coherencia (FEAT-001)", () => {
-  it("AC-01: LONG cuando SL < Entrada y TP > Entrada (100/95/110)", () => {
+  it("test_ac01_long — AC-01: LONG cuando SL < Entrada y TP > Entrada (100/95/110)", () => {
     expect(classifySignal(terna(100, 95, 110))).toEqual({ ok: true, side: "LONG" });
   });
 
-  it("AC-02: TP inválido en LONG con TP = Entrada (100/95/100) y TP < Entrada (100/95/90)", () => {
+  it("test_ac02_tp_invalido_long — AC-02: TP inválido en LONG con TP = Entrada (100/95/100) y TP < Entrada (100/95/90)", () => {
     expect(classifySignal(terna(100, 95, 100))).toEqual({ ok: false, reason: TP_INVALID });
     expect(classifySignal(terna(100, 95, 90))).toEqual({ ok: false, reason: TP_INVALID });
   });
 
-  it("AC-03: SHORT cuando SL > Entrada y TP < Entrada (100/105/90)", () => {
+  it("test_ac03_short — AC-03: SHORT cuando SL > Entrada y TP < Entrada (100/105/90)", () => {
     expect(classifySignal(terna(100, 105, 90))).toEqual({ ok: true, side: "SHORT" });
   });
 
-  it("AC-04: TP inválido en SHORT con TP = Entrada (100/105/100) y TP > Entrada (100/105/110)", () => {
+  it("test_ac04_tp_invalido_short — AC-04: TP inválido en SHORT con TP = Entrada (100/105/100) y TP > Entrada (100/105/110)", () => {
     expect(classifySignal(terna(100, 105, 100))).toEqual({ ok: false, reason: TP_INVALID });
     expect(classifySignal(terna(100, 105, 110))).toEqual({ ok: false, reason: TP_INVALID });
   });
 
-  it("AC-05: SL igual a la Entrada rechazado con único motivo, sea cual sea el TP (100/100/110, 100/100/100)", () => {
+  it("test_ac05_sl_igual_entrada_rechazado — AC-05: SL igual a la Entrada rechazado con único motivo, sea cual sea el TP (100/100/110, 100/100/100)", () => {
     expect(classifySignal(terna(100, 100, 110))).toEqual({ ok: false, reason: SL_EQUAL });
     expect(classifySignal(terna(100, 100, 100))).toEqual({ ok: false, reason: SL_EQUAL });
   });
 
-  it("AC-06: devuelve el veredicto sin escribir en consola, y src/domain no importa node:*", () => {
+  it("test_ac06_sin_escritura — AC-06: devuelve el veredicto sin escribir en consola, y src/domain no importa node:*", () => {
     const methods = ["log", "info", "warn", "error", "debug", "trace"] as const;
     const spies = methods.map((m) => vi.spyOn(console, m).mockImplementation(() => {}));
 
@@ -73,7 +73,7 @@ describe("classifySignal — dirección y coherencia (FEAT-001)", () => {
     }
   });
 
-  it("AC-07: la misma terna evaluada dos veces devuelve resultados iguales", () => {
+  it("test_ac07_determinista — AC-07: la misma terna evaluada dos veces devuelve resultados iguales", () => {
     for (const [p, expected] of [
       [terna(100, 95, 110), { ok: true, side: "LONG" }],
       [terna(100, 105, 110), { ok: false, reason: TP_INVALID }],
@@ -86,7 +86,7 @@ describe("classifySignal — dirección y coherencia (FEAT-001)", () => {
     }
   });
 
-  it("ADR-001: directionOf y checkTpSide se invocan por separado con los mismos resultados", () => {
+  it("test_adr001_funciones_separadas — ADR-001: directionOf y checkTpSide se invocan por separado con los mismos resultados", () => {
     expect(directionOf(100, 95)).toEqual({ ok: true, side: "LONG" });
     expect(directionOf(100, 105)).toEqual({ ok: true, side: "SHORT" });
     expect(directionOf(100, 100)).toEqual({ ok: false, reason: SL_EQUAL });
@@ -99,7 +99,7 @@ describe("classifySignal — dirección y coherencia (FEAT-001)", () => {
     expect(checkTpSide("SHORT", 100, 110)).toEqual({ ok: false, reason: TP_INVALID });
   });
 
-  it("R-01: precio inválido (NaN, Infinity, 0, negativo) lanza RangeError con el nombre del parámetro", () => {
+  it("test_r01_precio_invalido_rangeerror — R-01: precio inválido (NaN, Infinity, 0, negativo) lanza RangeError con el nombre del parámetro", () => {
     const invalid = [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, 0, -1];
     for (const bad of invalid) {
       expect(() => directionOf(bad, 95), `entry=${bad}`).toThrow(RangeError);
@@ -114,7 +114,7 @@ describe("classifySignal — dirección y coherencia (FEAT-001)", () => {
     }
   });
 
-  it("R-03: los motivos devueltos son iguales a los literales de RF-38 y a su forma NFC", () => {
+  it("test_r03_motivos_nfc — R-03: los motivos devueltos son iguales a los literales de RF-38 y a su forma NFC", () => {
     const reasons = [
       classifySignal(terna(100, 100, 110)),
       classifySignal(terna(100, 95, 90)),

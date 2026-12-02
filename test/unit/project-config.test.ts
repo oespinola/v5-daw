@@ -13,7 +13,7 @@ function readJson(path: string): Record<string, unknown> {
 }
 
 describe("project config", () => {
-  it("tsconfig is strict and uses NodeNext with verbatimModuleSyntax", () => {
+  it("test_tsconfig_strict_nodenext — tsconfig is strict and uses NodeNext with verbatimModuleSyntax", () => {
     const tsconfig = readJson("tsconfig.json");
     const options = tsconfig["compilerOptions"] as Record<string, unknown>;
     expect(options["strict"]).toBe(true);
@@ -22,7 +22,7 @@ describe("project config", () => {
     expect(options["verbatimModuleSyntax"]).toBe(true);
   });
 
-  it("package.json declares test and typecheck scripts and no runtime dependencies", () => {
+  it("test_package_scripts_sin_runtime — package.json declares test and typecheck scripts and no runtime dependencies", () => {
     const pkg = readJson("package.json");
     const scripts = (pkg["scripts"] ?? {}) as Record<string, unknown>;
     expect(scripts["test"]).toBe("vitest run");
@@ -30,7 +30,7 @@ describe("project config", () => {
     expect(pkg["dependencies"] ?? {}).toEqual({});
   });
 
-  it(".gitignore ignores .env and node_modules/", () => {
+  it("test_gitignore_env_node_modules — .gitignore ignores .env and node_modules/", () => {
     const lines = readText(".gitignore").split(/\r?\n/);
     expect(lines).toContain(".env");
     expect(lines).toContain("node_modules/");
@@ -38,7 +38,7 @@ describe("project config", () => {
     expect(lines).toContain("!.env.example");
   });
 
-  it("package.json declares test:coverage and @vitest/coverage-v8 as devDependency, no runtime dependencies", () => {
+  it("test_package_test_coverage — package.json declares test:coverage and @vitest/coverage-v8 as devDependency, no runtime dependencies", () => {
     const pkg = readJson("package.json");
     const scripts = (pkg["scripts"] ?? {}) as Record<string, unknown>;
     const devDeps = (pkg["devDependencies"] ?? {}) as Record<string, string>;
@@ -48,12 +48,12 @@ describe("project config", () => {
     expect(pkg["dependencies"] ?? {}).toEqual({});
   });
 
-  it(".gitignore ignores coverage/", () => {
+  it("test_gitignore_coverage — .gitignore ignores coverage/", () => {
     const lines = readText(".gitignore").split(/\r?\n/);
     expect(lines).toContain("coverage/");
   });
 
-  it("vitest.config.ts uses provider v8 over src/**/*.ts with thresholds of 80 for lines, branches and functions", () => {
+  it("test_vitest_coverage_umbrales — vitest.config.ts uses provider v8 over src/**/*.ts with thresholds of 80 for lines, branches and functions", () => {
     const coverage = (vitestConfig.test?.coverage ?? {}) as Record<string, unknown>;
     expect(coverage["provider"]).toBe("v8");
     expect(coverage["include"]).toEqual(["src/**/*.ts"]);
