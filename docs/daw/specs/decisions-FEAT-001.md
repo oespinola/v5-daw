@@ -12,3 +12,5 @@ Formato: decisión — quién la aprobó — fecha — bloque.
 - El test de R-01 cubre además `-Infinity` y verifica que `classifySignal` propaga el `RangeError` — usuario — 2026-12-02 — Block 2
 - Los tipos de retorno de `directionOf`, `checkTpSide` y `DirectionVerdict` usan campos `readonly` (más estrictos que la spec, asignables por los llamadores) — usuario — 2026-12-02 — Block 2
 - Comportamiento aceptado: con SL igual a la Entrada, `classifySignal` rechaza sin validar el TP, así que `{100, 100, NaN}` devuelve "SL igual a la Entrada" en vez de lanzar `RangeError`; la guarda es por función (spec) y la precondición de precios válidos pertenece a la extracción (PRD) — usuario — 2026-12-02 — Block 2
+- El test de Block 3 exige que `@vitest/coverage-v8` y `vitest` tengan el mismo specifier de versión (más estricto que "misma versión mayor" de la spec), porque coverage-v8 declara un peer exacto sobre vitest — usuario — 2026-12-02 — Block 3
+- `coverage/` va en `.gitignore` junto a las entradas de Block 1, antes del bloque administrado por DAW (la spec no fija la posición) — usuario — 2026-12-02 — Block 3

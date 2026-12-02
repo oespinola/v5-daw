@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import vitestConfig from "../../vitest.config.js";
 
 const root = new URL("../../", import.meta.url);
 
@@ -35,5 +36,30 @@ describe("project config", () => {
     expect(lines).toContain("node_modules/");
     expect(lines).toContain(".env.*");
     expect(lines).toContain("!.env.example");
+  });
+
+  it("package.json declares test:coverage and @vitest/coverage-v8 as devDependency, no runtime dependencies", () => {
+    const pkg = readJson("package.json");
+    const scripts = (pkg["scripts"] ?? {}) as Record<string, unknown>;
+    const devDeps = (pkg["devDependencies"] ?? {}) as Record<string, string>;
+    expect(scripts["test:coverage"]).toBe("vitest run --coverage");
+    expect(devDeps).toHaveProperty("@vitest/coverage-v8");
+    expect(devDeps["@vitest/coverage-v8"]).toBe(devDeps["vitest"]);
+    expect(pkg["dependencies"] ?? {}).toEqual({});
+  });
+
+  it(".gitignore ignores coverage/", () => {
+    const lines = readText(".gitignore").split(/\r?\n/);
+    expect(lines).toContain("coverage/");
+  });
+
+  it("vitest.config.ts uses provider v8 over src/**/*.ts with thresholds of 80 for lines, branches and functions", () => {
+    const coverage = (vitestConfig.test?.coverage ?? {}) as Record<string, unknown>;
+    expect(coverage["provider"]).toBe("v8");
+    expect(coverage["include"]).toEqual(["src/**/*.ts"]);
+    const thresholds = (coverage["thresholds"] ?? {}) as Record<string, unknown>;
+    expect(thresholds["lines"]).toBe(80);
+    expect(thresholds["branches"]).toBe(80);
+    expect(thresholds["functions"]).toBe(80);
   });
 });
