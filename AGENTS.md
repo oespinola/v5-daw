@@ -10,6 +10,7 @@ Puente de alertas de trading: lee alertas de un grupo de WhatsApp, las valida y 
 - Dependencias: `whatsapp-web.js` (WhatsApp), `ccxt` (Binance), `@anthropic-ai/sdk` (lectura de
   imagen, opcional), `zod` (config) y `node:sqlite` (almacenamiento local).
 - Tests con Vitest en `test/**/*.test.ts`: `pnpm test` (`vitest run`), sin red ni credenciales.
+- Cobertura: `pnpm test:coverage` (umbral 80% en `vitest.config.ts`).
 - Tipos: `pnpm typecheck` (`tsc --noEmit`).
 - Arranque: `pnpm dev` (DRY, Binance Demo) y `pnpm start` (LIVE, producción).
 

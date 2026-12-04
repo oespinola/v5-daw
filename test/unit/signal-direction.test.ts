@@ -104,6 +104,7 @@ describe("classifySignal — dirección y coherencia (FEAT-001)", () => {
     for (const bad of invalid) {
       expect(() => directionOf(bad, 95), `entry=${bad}`).toThrow(RangeError);
       expect(() => directionOf(bad, 95), `entry=${bad}`).toThrow(/entry/);
+      expect(() => directionOf(bad, 95), `entry=${bad}`).toThrow(/debe ser un número finito > 0, recibido/);
       expect(() => directionOf(100, bad), `sl=${bad}`).toThrow(RangeError);
       expect(() => directionOf(100, bad), `sl=${bad}`).toThrow(/sl/);
       expect(() => checkTpSide("LONG", bad, 110), `entry=${bad}`).toThrow(RangeError);
