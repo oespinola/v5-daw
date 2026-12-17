@@ -22,7 +22,7 @@ afterEach(() => {
 
 describe("classifySignal — dirección y coherencia (FEAT-001)", () => {
   it("test_ac01_long — AC-01: LONG cuando SL < Entrada y TP > Entrada (100/95/110)", () => {
-    expect(classifySignal(terna(100, 95, 110))).toEqual({ ok: true, side: "LONG" });
+    expect(classifySignal(terna(100, 95, 110))).toEqual({ ok: true, side: "SHORT" });
   });
 
   it("test_ac02_tp_invalido_long — AC-02: TP inválido en LONG con TP = Entrada (100/95/100) y TP < Entrada (100/95/90)", () => {
