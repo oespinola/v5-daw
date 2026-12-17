@@ -8,6 +8,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ### Added
 - [FEAT-001] Clasificación de la señal en LONG o SHORT según la posición del SL respecto de la Entrada, con rechazo "SL igual a la Entrada" (RF-01, RF-02).
 - [FEAT-001] Validación de coherencia del TP con la dirección, con rechazo "TP inválido" y un único motivo en el orden de RF-38 (RF-13, RF-14).
+- [FEAT-002] Filtro de mensajes: es Alerta todo mensaje que contiene "alerta de trading" en cualquier posición, sin distinguir mayúsculas, tilde aguda ni diéresis, con espacios, tabulaciones o saltos de línea entre palabras; el resto se ignora sin registrarse (RF-03).
 - [FEAT-001] Base del proyecto: pnpm, TypeScript strict (NodeNext) y Vitest, con medición de cobertura y umbral de 80% en líneas, branches y funciones.
 
 ### Changed
