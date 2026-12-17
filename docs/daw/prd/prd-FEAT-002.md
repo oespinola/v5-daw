@@ -5,7 +5,7 @@
 | Ticket | FEAT-002 |
 | Tracker | none |
 | Date | 2026-12-17 |
-| PRD loops | 0 |
+| PRD loops | 1 |
 | Loops since last human decision | 0 |
 
 ## Context and Problem
@@ -47,7 +47,11 @@ filtro no se procesa ni se registra.
 
 - NFR-01: La decisión debe ser determinista: el mismo texto produce la misma decisión en el 100 %
   de las evaluaciones, sin depender de reloj, red, disco ni estado previo.
-- NFR-02: La decisión sobre un texto de hasta 65 536 caracteres debe tomarse en menos de 10 ms.
+- NFR-02: El tiempo de decisión debe crecer en forma lineal con el largo del texto, sin
+  backtracking catastrófico: un texto ASCII de hasta 65 536 caracteres debe decidirse en menos de
+  10 ms, y cualquier texto de hasta 65 536 caracteres en menos de 250 ms (decisión del usuario,
+  2026-12-17, tras el review asistido por IA: quitar tildes de un texto lleno de ellas cuesta
+  decenas de ms y no justifica complicar el filtro).
 
 ## Acceptance Criteria
 
@@ -78,7 +82,9 @@ filtro no se procesa ni se registra.
 - AC-09 (NFR-01): WHEN el sistema decide dos veces sobre el mismo texto, THE sistema SHALL devolver
   la misma decisión en ambas.
 - AC-10 (NFR-02): WHEN el sistema decide sobre un texto de 65 536 caracteres que no contiene la
-  frase, THE sistema SHALL devolver la decisión en menos de 10 ms.
+  frase, THE sistema SHALL devolver la decisión en menos de 10 ms si el texto es ASCII, y en menos
+  de 250 ms si el texto es todo letras con tilde y diéresis (p. ej. "ǘ" repetida), tomando en
+  ambos casos el mínimo de 5 evaluaciones.
 
 ## Out of Scope
 
@@ -101,7 +107,7 @@ filtro no se procesa ni se registra.
   lo ignorado no se registra → mitigación: queda como decisión explícita en este PRD; si pasa en
   la práctica, se reabre con un ticket que quite el formato.
 - Riesgo: textos muy largos degradan el tiempo de respuesta → mitigación: NFR-02 con su criterio
-  AC-10.
+  AC-10, que mide aparte el caso ASCII y el peor caso con tildes.
 
 ## Dependencies
 

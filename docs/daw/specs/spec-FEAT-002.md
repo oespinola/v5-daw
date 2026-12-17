@@ -6,7 +6,7 @@
 | PRD | docs/daw/prd/prd-FEAT-002.md |
 | Tier | FEATURE |
 | Date | 2026-12-17 |
-| Spec loops | 1 |
+| Spec loops | 2 |
 | Loops since last human decision | 0 |
 
 ## Summary
@@ -24,6 +24,11 @@ como enumera FR-04 (el NBSP U+00A0 y otros espacios Unicode no cuentan); y se qu
 tilde aguda y la diéresis, como dice FR-03 (circunflejo, grave y demás marcas no se quitan).
 Cada decisión tiene su test negativo.
 
+Corrección tras el review asistido por IA (2026-12-17): normalizar y quitar tildes de un texto
+lleno de ellas cuesta decenas de ms, así que el PRD reescribió NFR-02 y AC-10 (10 ms para texto
+ASCII, 250 ms para cualquier texto, mínimo de 5 corridas). La lógica no cambia; cambia el test de
+AC-10.
+
 `isAlert` no es un control de identidad: decide qué texto es una Alerta, no quién la manda. La
 autorización del remitente es RF-22, requisito previo a conectar el pipeline que opera
 (mitigación R-02 del threat model). No hay llamador todavía: `src/pipeline.ts` y el adaptador de
@@ -39,7 +44,7 @@ WhatsApp son tickets futuros.
 | FR-05 | Block 1 |
 | FR-06 | Block 1 |
 | NFR-01 | Strategy: función pura sin imports de módulos del runtime, reloj ni estado de módulo; test de doble evaluación (AC-09) en Block 1 |
-| NFR-02 | Strategy: expresión regular lineal sin cuantificadores anidados (mitigación R-01); test de 65 536 caracteres en menos de 10 ms (AC-10) en Block 1 |
+| NFR-02 | Strategy: expresión regular lineal sin cuantificadores anidados (mitigación R-01); test de 65 536 caracteres: ASCII en menos de 10 ms y todo "ǘ" en menos de 250 ms, mínimo de 5 corridas (AC-10) en Block 1 |
 | AC-01 … AC-10 | Block 1 (ver Required tests) |
 
 ## Dependencies between blocks
@@ -80,7 +85,8 @@ None — Block 1 stands alone. No depende de FEAT-001: no importa ni modifica
 **Input validation**
 - `text`: tipo `string`; cualquier otro tipo (incluidos `null` y `undefined`) se trata como
   mensaje sin texto y devuelve `false`, sin lanzar.
-- Largo: sin tope propio; NFR-02 fija el rendimiento hasta 65 536 caracteres.
+- Largo: sin tope propio; NFR-02 fija el rendimiento hasta 65 536 caracteres (10 ms ASCII,
+  250 ms cualquier texto).
 - Formato: texto libre; no se requiere ninguna estructura.
 
 **Error handling**
@@ -98,7 +104,7 @@ None — Block 1 stands alone. No depende de FEAT-001: no importa ni modifica
 - [ ] `test_ac07_formato_whatsapp_entre_palabras_ignorado` — "*ALERTA* DE TRADING" se ignora y "*ALERTA DE TRADING*" es Alerta — validates AC-07
 - [ ] `test_ac08_sin_escritura` — spy sobre `console.log/info/warn/error/debug/trace` sin llamadas al decidir sobre una Alerta y un mensaje ignorado, y el texto de `src/domain/alert-filter.ts` no contiene `import`, `require(` ni `process.` — validates AC-08
 - [ ] `test_ac09_determinista` — el mismo texto evaluado dos veces seguidas devuelve la misma decisión, incluida una Alerta tras otra (sin estado de `lastIndex`) — validates AC-09
-- [ ] `test_ac10_texto_largo_menos_de_10ms` — texto de 65 536 caracteres sin la frase (repetición de "alerta de " que fuerza intentos parciales) decide `false` en menos de 10 ms, medido con `performance.now()` después de una llamada de calentamiento fuera de la medición — validates AC-10
+- [ ] `test_ac10_texto_largo_ascii_y_tildes` — dos textos de 65 536 caracteres sin la frase deciden `false`: la repetición ASCII de "alerta de " (que fuerza intentos parciales) en menos de 10 ms, y "ǘ" repetida (peor caso medido: dos marcas por letra) en menos de 250 ms; cada tiempo es el mínimo de 5 mediciones con `performance.now()`, después de una llamada de calentamiento fuera de la medición — validates AC-10
 - [ ] `test_r05_valor_no_string_ignorado` — valor inválido que no es `string` (un número y un objeto pasados como `text` con cast) se ignora: devuelve `false` sin lanzar — mitigación R-05
 - [ ] `test_d01_nbsp_entre_palabras_ignorado` — "alerta\u00a0de trading" (NBSP) se ignora — decisión del usuario sobre FR-04
 - [ ] `test_d02_circunflejo_ignorado` — "ALERTA DE TRÂDING" se ignora y "ALERTA DE TRÄDING" es Alerta — decisión del usuario sobre FR-03
